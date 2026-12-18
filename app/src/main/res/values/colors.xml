@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="felt">#0E3B2E</color>
+    <color name="felt_light">#165443</color>
+    <color name="card_back">#7A1C2B</color>
+    <color name="gold">#F2C14E</color>
+    <color name="text">#F4F1E8</color>
+    <color name="text_dim">#B9C9C0</color>
+    <color name="black">#000000</color>
+    <color name="truth">#43A047</color>
+    <color name="bluff">#E53935</color>
+</resources>

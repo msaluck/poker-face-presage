@@ -1,0 +1,337 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/felt"
+    android:fitsSystemWindows="true"
+    android:orientation="vertical">
+
+    <!-- Live camera + signals. Visible only while a player is in the hot seat. -->
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/camera_card"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_margin="12dp"
+        android:visibility="gone"
+        app:cardBackgroundColor="@color/black"
+        app:cardCornerRadius="20dp"
+        app:strokeWidth="0dp">
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="230dp">
+
+            <androidx.camera.view.PreviewView
+                android:id="@+id/preview_view"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                app:scaleType="fillCenter" />
+
+            <TextView
+                android:id="@+id/rec_badge"
+                style="@style/Chip"
+                android:layout_gravity="top|start"
+                android:layout_margin="10dp"
+                android:text="@string/rec_badge" />
+
+            <TextView
+                android:id="@+id/validation_hint"
+                style="@style/Chip"
+                android:layout_gravity="top|end"
+                android:layout_margin="10dp"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/live_signals"
+                style="@style/Chip"
+                android:layout_width="match_parent"
+                android:layout_gravity="bottom"
+                android:layout_margin="10dp"
+                android:gravity="center"
+                android:text="@string/signals_waiting" />
+        </FrameLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="20dp">
+
+            <!-- 1. Consent -->
+            <LinearLayout
+                android:id="@+id/screen_consent"
+                style="@style/Screen">
+
+                <TextView style="@style/Title" android:text="@string/app_name" />
+                <TextView style="@style/Body" android:text="@string/tagline" />
+                <TextView style="@style/Section" android:text="@string/consent_title" />
+                <TextView style="@style/Body" android:text="@string/consent_body" />
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/telemetry_switch"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:checked="false"
+                    android:text="@string/telemetry_switch"
+                    android:textColor="@color/text" />
+
+                <com.google.android.material.checkbox.MaterialCheckBox
+                    android:id="@+id/consent_check"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/consent_check"
+                    android:textColor="@color/text" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/consent_continue"
+                    style="@style/Primary"
+                    android:enabled="false"
+                    android:text="@string/continue_btn" />
+            </LinearLayout>
+
+            <!-- 2. Players -->
+            <LinearLayout
+                android:id="@+id/screen_setup"
+                style="@style/Screen"
+                android:visibility="gone">
+
+                <TextView style="@style/Title" android:text="@string/setup_title" />
+                <TextView style="@style/Body" android:text="@string/setup_body" />
+
+                <LinearLayout
+                    android:id="@+id/player_inputs"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/add_player"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/add_player" />
+
+                <TextView style="@style/Section" android:text="@string/rounds_title" />
+
+                <com.google.android.material.button.MaterialButtonToggleGroup
+                    android:id="@+id/rounds_group"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    app:checkedButton="@+id/rounds_3"
+                    app:selectionRequired="true"
+                    app:singleSelection="true">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/rounds_3"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="3" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/rounds_5"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="5" />
+                </com.google.android.material.button.MaterialButtonToggleGroup>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/start_game"
+                    style="@style/Primary"
+                    android:text="@string/start_game" />
+            </LinearLayout>
+
+            <!-- 3. Hot seat: warm-up and calibration -->
+            <LinearLayout
+                android:id="@+id/screen_hotseat"
+                style="@style/Screen"
+                android:visibility="gone">
+
+                <TextView android:id="@+id/hotseat_title" style="@style/Title" />
+                <TextView android:id="@+id/hotseat_body" style="@style/Body" />
+
+                <com.google.android.material.card.MaterialCardView
+                    style="@style/PromptCard">
+                    <TextView
+                        android:id="@+id/calibration_prompt"
+                        style="@style/Prompt"
+                        android:text="@string/calibration_idle" />
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.progressindicator.LinearProgressIndicator
+                    android:id="@+id/calibration_progress"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:max="1000"
+                    app:trackCornerRadius="4dp" />
+
+                <TextView android:id="@+id/hotseat_status" style="@style/Small" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/hotseat_action"
+                    style="@style/Primary"
+                    android:text="@string/start_camera" />
+            </LinearLayout>
+
+            <!-- 4. Secret card -->
+            <LinearLayout
+                android:id="@+id/screen_card"
+                style="@style/Screen"
+                android:visibility="gone">
+
+                <TextView android:id="@+id/card_title" style="@style/Title" />
+                <TextView style="@style/Body" android:text="@string/card_body" />
+
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/secret_card"
+                    android:layout_width="220dp"
+                    android:layout_height="300dp"
+                    android:layout_gravity="center_horizontal"
+                    android:layout_marginTop="20dp"
+                    app:cardBackgroundColor="@color/card_back"
+                    app:cardCornerRadius="18dp"
+                    app:strokeColor="@color/gold"
+                    app:strokeWidth="3dp">
+
+                    <TextView
+                        android:id="@+id/secret_card_text"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:gravity="center"
+                        android:padding="16dp"
+                        android:text="@string/card_hold"
+                        android:textColor="@color/gold"
+                        android:textSize="20sp"
+                        android:textStyle="bold" />
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/card_ready"
+                    style="@style/Primary"
+                    android:enabled="false"
+                    android:text="@string/card_ready" />
+            </LinearLayout>
+
+            <!-- 5. Answer -->
+            <LinearLayout
+                android:id="@+id/screen_answer"
+                style="@style/Screen"
+                android:visibility="gone">
+
+                <com.google.android.material.card.MaterialCardView style="@style/PromptCard">
+                    <TextView android:id="@+id/answer_prompt" style="@style/Prompt" />
+                </com.google.android.material.card.MaterialCardView>
+
+                <TextView
+                    android:id="@+id/answer_timer"
+                    style="@style/Title"
+                    android:layout_marginTop="12dp"
+                    android:gravity="center" />
+
+                <com.msaluck.pokerface.TellMeterView
+                    android:id="@+id/tell_meter"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp" />
+
+                <TextView
+                    style="@style/Small"
+                    android:gravity="center"
+                    android:text="@string/meter_hint" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/answer_done"
+                    style="@style/Primary"
+                    android:text="@string/answer_done" />
+            </LinearLayout>
+
+            <!-- 6. Vote -->
+            <LinearLayout
+                android:id="@+id/screen_vote"
+                style="@style/Screen"
+                android:visibility="gone">
+
+                <TextView style="@style/Title" android:text="@string/vote_title" />
+                <TextView android:id="@+id/vote_body" style="@style/Body" />
+
+                <LinearLayout
+                    android:id="@+id/vote_rows"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/vote_reveal"
+                    style="@style/Primary"
+                    android:text="@string/reveal" />
+            </LinearLayout>
+
+            <!-- 7. Reveal -->
+            <LinearLayout
+                android:id="@+id/screen_reveal"
+                style="@style/Screen"
+                android:visibility="gone">
+
+                <TextView android:id="@+id/reveal_card" style="@style/Title" android:gravity="center" android:textSize="40sp" />
+                <TextView android:id="@+id/reveal_phone" style="@style/Section" android:gravity="center" />
+
+                <com.msaluck.pokerface.TellMeterView
+                    android:id="@+id/reveal_meter"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+
+                <TextView android:id="@+id/reveal_breakdown" style="@style/Body" />
+                <TextView android:id="@+id/reveal_points" style="@style/Section" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/reveal_next"
+                    style="@style/Primary"
+                    android:text="@string/next_round" />
+            </LinearLayout>
+
+            <!-- 8. End of a player's turn -->
+            <LinearLayout
+                android:id="@+id/screen_summary"
+                style="@style/Screen"
+                android:visibility="gone">
+
+                <TextView android:id="@+id/summary_title" style="@style/Title" />
+                <TextView android:id="@+id/summary_body" style="@style/Body" />
+                <TextView style="@style/Section" android:text="@string/scoreboard" />
+                <TextView android:id="@+id/summary_scores" style="@style/Body" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/summary_next"
+                    style="@style/Primary" />
+            </LinearLayout>
+
+            <!-- 9. Final -->
+            <LinearLayout
+                android:id="@+id/screen_final"
+                style="@style/Screen"
+                android:visibility="gone">
+
+                <TextView style="@style/Title" android:text="@string/final_title" />
+                <TextView android:id="@+id/final_winner" style="@style/Section" />
+                <TextView android:id="@+id/final_scores" style="@style/Body" />
+                <TextView style="@style/Small" android:text="@string/final_privacy" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/play_again"
+                    style="@style/Primary"
+                    android:text="@string/play_again" />
+            </LinearLayout>
+        </FrameLayout>
+    </ScrollView>
+</LinearLayout>

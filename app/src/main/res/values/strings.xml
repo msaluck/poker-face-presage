@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Poker Face</string>
+    <string name="tagline">A bluffing party game where your own body is the opponent. Tell the truth or bluff. Your friends vote. Then the phone, reading your pulse, breathing, blinks and expression through the camera, casts its vote too. Keep a poker face to beat it.</string>
+
+    <string name="consent_title">Before you play</string>
+    <string name="consent_body">• The front camera is used only while a player is in the hot seat, and the red REC badge is shown the whole time.\n• Pulse, breathing, blinks and expressions are computed on this phone by the Presage SmartSpectra SDK. No video, photos or vital signs are saved, uploaded or shared by this app.\n• Everything from a game lives in memory and is erased when the game ends or the app closes.\n• This is a game, not a lie detector and not a health tool. A high meter only means you drifted from your own calm baseline, for any reason.\n• Anyone can stop at any time with the Stop button or by leaving the app.\n• The SDK needs internet to verify the app\'s licence. It can also send Presage performance summaries (device model, frame rates, error codes; never video or vital signs). These are tied to the app\'s account, so they are not anonymous. That is off unless you switch it on below.</string>
+    <string name="telemetry_switch">Share SDK performance diagnostics with Presage</string>
+    <string name="consent_check">Every player agrees to be measured by the camera during their turn.</string>
+    <string name="continue_btn">Continue</string>
+
+    <string name="setup_title">Who\'s playing?</string>
+    <string name="setup_body">1 to 6 players. One player? You go solo against the phone.</string>
+    <string name="add_player">+ Add player</string>
+    <string name="player_hint">Player %1$d name</string>
+    <string name="rounds_title">Answers per player</string>
+    <string name="start_game">Start game</string>
+    <string name="default_player">Player %1$d</string>
+
+    <string name="hotseat_title">%1$s, take the hot seat</string>
+    <string name="hotseat_body">Put the phone on a stand at eye level, about an arm\'s length away, facing a bright window or lamp. Sit still. First the phone learns what your calm face looks like.</string>
+    <string name="start_camera">Start camera</string>
+    <string name="calibration_idle">Calibration tasks will appear here.</string>
+    <string name="warming_up">Warming up… hold still and look at the camera.</string>
+    <string name="calibrating">Calibrating %1$d of %2$d: do this truthfully.</string>
+    <string name="calibration_done">Baseline locked in. Let the bluffing begin.</string>
+    <string name="begin_rounds">Deal my first card</string>
+    <string name="stop">Stop</string>
+    <string name="no_signal_yet">No pulse yet. Check lighting and keep your face in frame.</string>
+
+    <string name="card_title">Round %1$d of %2$d: %3$s</string>
+    <string name="card_body">Everyone else, look away! Press and hold the card to see it privately.</string>
+    <string name="card_hold">PRESS\nAND HOLD</string>
+    <string name="card_truth">TRUTH\n\nAnswer honestly.</string>
+    <string name="card_bluff">BLUFF\n\nMake up a convincing answer.</string>
+    <string name="card_ready">Got it, show the question</string>
+
+    <string name="answer_done">Done answering</string>
+    <string name="answer_timer">%1$d s</string>
+    <string name="meter_label">TELL METER</string>
+    <string name="meter_hint">Live: how far you are from your calm self. The white tick is where the phone calls BLUFF.</string>
+
+    <string name="vote_title">Truth or bluff?</string>
+    <string name="vote_body">Everyone except %1$s votes. Then the phone reveals its guess.</string>
+    <string name="vote_truth">Truth</string>
+    <string name="vote_bluff">Bluff</string>
+    <string name="reveal">Reveal</string>
+
+    <string name="reveal_truth">It was the TRUTH</string>
+    <string name="reveal_bluff">It was a BLUFF</string>
+    <string name="phone_says">The phone guessed %1$s (meter %2$d, threshold %3$d), %4$s</string>
+    <string name="phone_right">and it was right.</string>
+    <string name="phone_wrong">and you fooled it! +2</string>
+    <string name="points_line">%1$s earns %2$d point(s) this round.</string>
+    <string name="no_tells">No clear tells. That was a proper poker face.</string>
+    <string name="top_tell">Biggest tell: %1$s %2$s</string>
+    <string name="next_round">Next round</string>
+    <string name="see_summary">Finish my turn</string>
+
+    <string name="summary_title">%1$s\'s turn is over</string>
+    <string name="next_player">Next player: %1$s</string>
+    <string name="final_results">Final results</string>
+    <string name="scoreboard">Scoreboard</string>
+
+    <string name="final_title">Game over</string>
+    <string name="final_winner">🏆 %1$s wins with %2$d points!</string>
+    <string name="final_privacy">All measurements from this game have now been cleared from memory.</string>
+    <string name="play_again">Play again</string>
+
+    <string name="rec_badge">● REC: measuring</string>
+    <string name="signals_waiting">Waiting for signals…</string>
+
+    <string name="missing_key_title">API key missing</string>
+    <string name="missing_key_body">Add smartspectra.apiKey=YOUR_KEY to local.properties in the project root and rebuild.</string>
+    <string name="camera_denied">Camera permission is required to play. Nothing is recorded.</string>
+    <string name="sdk_error">SmartSpectra: %1$s</string>
+    <string name="paused_restart">The camera stopped while you were away, so this turn restarts from calibration.</string>
+</resources>
