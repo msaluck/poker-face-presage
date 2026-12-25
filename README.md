@@ -37,6 +37,17 @@ Built for the [DEV × Presage SmartSpectra SDK Challenge, Round Two](https://dev
 | Talking | `metrics.face.talkingList` | Live 🗣️ indicator |
 | Validation hints | `sdk.validationStatus` | On-screen guidance ("Too dark", "No face found") |
 
+### Works on older phones too
+
+Before the first measurement, Poker Face runs the SDK's **Device Readiness** check (`sdk.checkDeviceReadiness()`) with every signal enabled:
+
+- **Ready:** full mode (pulse, breathing, blinks, talking, expressions).
+- **Limited:** it switches to **lite mode** (pulse, breathing, blinks, talking, without expressions or face landmarks) and checks again, so slower phones like a 2019 Galaxy S10+ stay playable.
+- **Blocked:** it shows the SDK's reason (for example a missing permission or an invalid key) instead of starting.
+- **Inconclusive:** it tries full mode and lets calibration show how well it works.
+
+The check runs once per app launch. Only pulse rate is requested from the cardio bundle, because the pressure trace and HRV aren't used.
+
 Each channel becomes a z-score against the player's own baseline (with a minimum spread so a very steady baseline doesn't exaggerate small changes). The scores are clipped and combined with weights: pulse 0.35, breathing 0.25, blinks 0.20, expression 0.20. Missing channels are skipped. See [`TellEngine.kt`](app/src/main/java/com/msaluck/pokerface/TellEngine.kt). It is pure Kotlin and covered by JVM unit tests.
 
 ## Consent and data handling
@@ -72,6 +83,7 @@ Requirements: Android Studio (or JDK 17 + Android SDK 36) and an Android 9+ phon
 ```
 app/src/main/java/com/msaluck/pokerface/
   MainActivity.kt    SDK lifecycle, metric ingestion, screens
+  Readiness.kt       device readiness check, full vs. lite signal set
   TellEngine.kt      baseline + per-answer scoring (pure Kotlin)
   Game.kt            cards, rounds, votes, scoring, adaptive threshold
   Prompts.kt         calibration tasks and answer prompts

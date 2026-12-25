@@ -30,7 +30,6 @@ import com.google.android.material.progressindicator.LinearProgressIndicator
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 import com.presagetech.smartspectra.ProcessingStatus
-import com.presagetech.smartspectra.SmartSpectraConfig
 import com.presagetech.smartspectra.SmartSpectraSdk
 import com.presagetech.smartspectra.proto.MetricsProto.ExpressionType
 import com.presagetech.smartspectra.proto.MetricsProto.Metrics
@@ -55,6 +54,8 @@ class MainActivity : AppCompatActivity() {
     private var sessionActive = false
     private var pausedMidTurn = false
     private var calibrated = false
+    private var signalProfile: SignalProfile? = null
+    private var modeNote: String? = null
     private var hotSeatJob: Job? = null
     private var answerJob: Job? = null
     private var answerStartMs = 0L
@@ -91,11 +92,7 @@ class MainActivity : AppCompatActivity() {
 
         sdk.config.apiKey = BuildConfig.SMARTSPECTRA_API_KEY
         sdk.config.imageOutputEnabled = false
-        sdk.config.requestedMetrics = buildList {
-            addAll(SmartSpectraConfig.breathingMetrics)
-            addAll(SmartSpectraConfig.cardioMetrics)
-            addAll(SmartSpectraConfig.faceMetrics)
-        }
+        Readiness.apply(sdk, SignalProfile.FULL)
 
         cameraCard = findViewById(R.id.camera_card)
         previewView = findViewById(R.id.preview_view)
@@ -242,6 +239,7 @@ class MainActivity : AppCompatActivity() {
         hotSeatJob?.cancel()
         hotSeatJob = lifecycleScope.launch {
             try {
+                if (!ensureSignalProfile()) return@launch
                 sdk.start()
                 runCalibration()
             } catch (e: CancellationException) {
@@ -254,6 +252,46 @@ class MainActivity : AppCompatActivity() {
             }
         }
         renderHotSeatRunning()
+    }
+
+    /**
+     * First session of this app launch: ask the SDK whether this phone can keep up
+     * with every signal, and fall back to lite mode if it cannot. Later sessions
+     * reuse the answer. Returns false if the game cannot start.
+     */
+    private suspend fun ensureSignalProfile(): Boolean {
+        signalProfile?.let { Readiness.apply(sdk, it); return true }
+        val status = findViewById<TextView>(R.id.hotseat_status)
+        findViewById<TextView>(R.id.calibration_prompt).setText(R.string.checking_device)
+        val outcome = try {
+            Readiness.choose(sdk)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // The check itself failed; try the full signal set and let calibration show the truth.
+            ReadinessOutcome.Go(SignalProfile.FULL, e.message)
+        }
+        return when (outcome) {
+            is ReadinessOutcome.Stop -> {
+                stopSession()
+                renderHotSeatIdle()
+                status.text = getString(R.string.device_blocked, outcome.reason)
+                false
+            }
+            is ReadinessOutcome.Go -> {
+                signalProfile = outcome.profile
+                Readiness.apply(sdk, outcome.profile)
+                modeNote = when (outcome.profile) {
+                    SignalProfile.LITE -> getString(R.string.lite_mode_note)
+                    SignalProfile.FULL -> null
+                }
+                modeNote?.let { toast(it) }
+                if (outcome.note != null && outcome.profile == SignalProfile.FULL) {
+                    status.text = getString(R.string.device_check_note, outcome.note)
+                }
+                true
+            }
+        }
     }
 
     private fun stopSession() {
@@ -404,7 +442,7 @@ class MainActivity : AppCompatActivity() {
         progress.progress = 1000
         calibrated = true
         prompt.setText(R.string.calibration_done)
-        status.text = ""
+        status.text = modeNote.orEmpty()
         findViewById<MaterialButton>(R.id.hotseat_action).setText(R.string.begin_rounds)
     }
 

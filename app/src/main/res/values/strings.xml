@@ -75,4 +75,8 @@
     <string name="camera_denied">Camera permission is required to play. Nothing is recorded.</string>
     <string name="sdk_error">SmartSpectra: %1$s</string>
     <string name="paused_restart">The camera stopped while you were away, so this turn restarts from calibration.</string>
+    <string name="checking_device">Checking whether this phone can keep up with every signal…</string>
+    <string name="device_blocked">This phone can\'t start a measurement yet: %1$s</string>
+    <string name="device_check_note">Device check: %1$s</string>
+    <string name="lite_mode_note">Lite mode: this phone is a little slow for every signal, so Poker Face reads pulse, breathing and blinks, without facial expressions.</string>
 </resources>
