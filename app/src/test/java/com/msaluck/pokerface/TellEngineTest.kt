@@ -63,6 +63,29 @@ class TellEngineTest {
     }
 
     @Test
+    fun slowPulseUpdatesAreHeldIntoTheWindow() {
+        val e = TellEngine()
+        e.addPulse(1_000, 70.0); e.addPulse(9_000, 70.0)
+        e.addBaselineWindow(0, 10_000)
+        // Only one update arrives, shortly BEFORE the answer starts; it must still count.
+        e.addPulse(19_000, 82.0)
+        val r = e.score(20_000, 30_000, lagMs = 0)
+        assertEquals(1, r.contributions.size)
+        assertTrue(r.meter > 50)
+        // ...but a value older than HOLD_MS is ignored.
+        assertEquals(0, e.score(40_000, 50_000, lagMs = 0).contributions.size)
+    }
+
+    @Test
+    fun liveMeterMatchesFinalScore() {
+        val e = TellEngine()
+        feed(e, 0, 30_000, pulse = 70.0, breath = 14.0, blinksPerMin = 15.0, nonNeutral = 0.1)
+        e.addBaselineWindow(0, 30_000)
+        feed(e, 30_000, 45_000, pulse = 80.0, breath = 18.0, blinksPerMin = 30.0, nonNeutral = 0.3)
+        assertEquals(e.live(30_000, 45_000).meter, e.score(30_000, 45_000, lagMs = 0).meter)
+    }
+
+    @Test
     fun gameScoringAndAdaptiveThreshold() {
         val players = listOf(Player("A"), Player("B"))
         val g = Game(players, roundsPerPlayer = 2, random = Random(1))

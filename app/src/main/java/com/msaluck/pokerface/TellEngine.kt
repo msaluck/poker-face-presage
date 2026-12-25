@@ -71,7 +71,8 @@ class TellEngine {
     }
 
     fun addBreathing(tMs: Long, rpm: Double) {
-        if (rpm in 3.0..60.0) breathing += Sample(tMs, rpm)
+        // Below ~6/min is almost always a lost chest signal, not a real breathing rate.
+        if (rpm in 6.0..45.0) breathing += Sample(tMs, rpm)
     }
 
     /** [nonNeutral] in 0..1: 1 - (neutral expression confidence). */
@@ -87,8 +88,9 @@ class TellEngine {
     }
 
     val hasPulse: Boolean get() = pulse.isNotEmpty()
-    val latestPulse: Double? get() = pulse.lastOrNull()?.value
-    val latestBreathing: Double? get() = breathing.lastOrNull()?.value
+    /** Latest pulse, or null if the SDK has not updated it recently. */
+    fun latestPulse(nowMs: Long): Double? = pulse.lastOrNull()?.takeIf { nowMs - it.tMs <= HOLD_MS }?.value
+    fun latestBreathing(nowMs: Long): Double? = breathing.lastOrNull()?.takeIf { nowMs - it.tMs <= HOLD_MS }?.value
 
     // ---- baseline --------------------------------------------------------------
 
@@ -121,8 +123,8 @@ class TellEngine {
      */
     private fun channelValue(channel: Channel, startMs: Long, endMs: Long, lagMs: Long): Double? =
         when (channel) {
-            Channel.PULSE -> mean(pulse, startMs, endMs + lagMs)
-            Channel.BREATHING -> mean(breathing, startMs, endMs + lagMs)
+            Channel.PULSE -> heldMean(pulse, startMs, endMs + lagMs)
+            Channel.BREATHING -> heldMean(breathing, startMs, endMs + lagMs)
             Channel.EXPRESSION -> mean(expression, startMs, endMs)
             Channel.BLINKS -> {
                 val durMin = (endMs - startMs) / 60_000.0
@@ -130,6 +132,19 @@ class TellEngine {
                 else blinkEdges.count { it in startMs..endMs } / durMin
             }
         }
+
+    /**
+     * Pulse and breathing are slowly updated rate estimates: the SDK may publish a
+     * new value only every few seconds. So the value in force when the window opens
+     * (if it is recent) counts too, instead of requiring a fresh sample inside it.
+     */
+    private fun heldMean(series: List<Sample>, startMs: Long, endMs: Long): Double? {
+        val before = series.lastOrNull { it.tMs < startMs }?.takeIf { startMs - it.tMs <= HOLD_MS }
+        var sum = before?.value ?: 0.0
+        var n = if (before != null) 1 else 0
+        for (s in series) if (s.tMs in startMs..endMs) { sum += s.value; n++ }
+        return if (n == 0) null else sum / n
+    }
 
     private fun mean(series: List<Sample>, startMs: Long, endMs: Long): Double? {
         var sum = 0.0
@@ -160,11 +175,18 @@ class TellEngine {
     }
 
     /** Live meter over the trailing [windowMs], for on-screen feedback while answering. */
-    fun live(nowMs: Long, windowMs: Long = 8_000): Reading =
-        score(nowMs - windowMs, nowMs, lagMs = 0)
+    /**
+     * Live meter while answering: everything since the answer started. When the
+     * answer ends, the final [score] covers the same window, so what players saw
+     * on the gauge matches the reveal.
+     */
+    fun live(answerStartMs: Long, nowMs: Long): Reading =
+        score(answerStartMs, nowMs, lagMs = 0)
 
     companion object {
         const val PHYSIO_LAG_MS = 4_000L
+        /** How long a pulse/breathing estimate stays valid without an update. */
+        const val HOLD_MS = 12_000L
         const val MAX_Z = 3.0
         /** Weighted z at which the meter reads 100. */
         const val FULL_SCALE_Z = 1.6

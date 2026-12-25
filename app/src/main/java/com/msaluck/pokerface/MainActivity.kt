@@ -137,7 +137,8 @@ class MainActivity : AppCompatActivity() {
             }
         }
         sdk.validationStatus.observe(this) { status ->
-            val hint = status?.hint.orEmpty()
+            // The SDK also sends a hint while everything is fine; only show real problems.
+            val hint = if (status == null || status.code.name == "OK") "" else status.hint
             val running = sdk.processingStatus.value == ProcessingStatus.RUNNING ||
                 sdk.processingStatus.value == ProcessingStatus.STARTING
             validationHint.text = hint
@@ -202,8 +203,9 @@ class MainActivity : AppCompatActivity() {
 
     private fun renderLiveSignals() {
         val parts = mutableListOf<String>()
-        engine.latestPulse?.let { parts += "❤️ ${it.roundToInt()} bpm" }
-        engine.latestBreathing?.let { parts += "🌬️ ${it.roundToInt()}/min" }
+        val now = SystemClock.elapsedRealtime()
+        engine.latestPulse(now)?.let { parts += "❤️ ${it.roundToInt()} bpm" }
+        engine.latestBreathing(now)?.let { parts += "🌬️ ${it.roundToInt()}/min" }
         parts += if (blinkingNow) "👁️ blink" else "👁️"
         if (talkingNow) parts += "🗣️"
         liveSignals.text = if (parts.size <= 1) getString(R.string.signals_waiting) else parts.joinToString("   ")
@@ -514,7 +516,7 @@ class MainActivity : AppCompatActivity() {
                 val left = ((ANSWER_MAX_MS - elapsed) / 1000).toInt().coerceAtLeast(0)
                 timer.text = getString(R.string.answer_timer, left)
                 if (elapsed >= ANSWER_MIN_MS) done.isEnabled = true
-                meter.setValue(engine.live(SystemClock.elapsedRealtime()).meter)
+                meter.setValue(engine.live(answerStartMs, SystemClock.elapsedRealtime()).meter)
                 if (elapsed >= ANSWER_MAX_MS) { endAnswer(); break }
                 delay(250)
             }
